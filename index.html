@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>Smart Tutor</title>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #991b1b;
+      --red-soft: #fef2f2;
+      --border: #fecaca;
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --ok-text: #065f46;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+      --bad-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--red);
+      color: #fff;
+      padding: 0.9rem 1rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 0.15rem 0 0;
+      font-size: 0.78rem;
+      color: #fee2e2;
+    }
+
+    .top-nav {
+      display: none;
+      gap: 0.4rem;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: transparent;
+      color: #fff;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--red);
+      border-color: #fff;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 1.2rem auto;
+      padding: 0 1rem;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .card.soft {
+      background: var(--red-soft);
+      border-color: var(--border);
+    }
+
+    .progress-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--red);
+      transition: width 0.25s ease;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--red);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    .assignment-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .assignment-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
+    .assignment-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .assignment-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .pill.high {
+      background: #fee2e2;
+      color: var(--red-dark);
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      padding: 0.75rem 0.9rem;
+      border-radius: 10px;
+      margin-top: 0.55rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-option.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .quiz-option.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--red-dark); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--red);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    input[type="number"] {
+      margin-top: 0.35rem;
+      padding: 0.65rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .output {
+      margin-top: 0.9rem;
+      white-space: pre-line;
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 0.35rem 0.25rem;
+    }
+
+    .bottom-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.2rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bottom-btn.active {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    @media (min-width: 720px) {
+      .top-nav { display: flex; }
+      .bottom-nav { display: none; }
+      body { padding-bottom: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">ST</div>
+        <div>
+          <h1>Smart Tutor</h1>
+          <p>Study Hub &amp; Math Tools</p>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-tab="assignments" type="button">Assignments</button>
+        <button class="nav-btn" data-tab="notices" type="button">Notices</button>
+        <button class="nav-btn" data-tab="quizzes" type="button">Quizzes</button>
+        <button class="nav-btn" data-tab="solver" type="button">Solver</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="assignments" class="section active">
+      <div class="card soft progress-wrap">
+        <div class="progress-meta">
+          <span>Completion Progress</span>
+          <span id="progressText">0 / 4 completed</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="subjectChips" class="chips"></div>
+      <div id="assignmentsList"></div>
+    </section>
+
+    <section id="notices" class="section">
+      <div id="noticesList"></div>
+    </section>
+
+    <section id="quizzes" class="section">
+      <div class="card soft" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div>
+          <strong>Quick Practice Quiz</strong>
+          <div id="quizScore" style="font-size:0.9rem; color:var(--muted); margin-top:0.2rem;">Score: 0 / 3</div>
+        </div>
+        <button id="resetQuizBtn" class="btn-secondary" type="button">Restart Quiz</button>
+      </div>
+      <div id="quizList"></div>
+    </section>
+
+    <section id="solver" class="section">
+      <div class="card">
+        <h2 style="margin:0 0 0.35rem; font-size:1.1rem;">Quadratic Equation Solver</h2>
+        <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.92rem;">
+          Solve equations in the form <strong>ax² + bx + c = 0</strong>.
+        </p>
+
+        <div class="chips" style="margin-bottom:0.85rem;">
+          <button class="chip preset-btn" data-a="1" data-b="-5" data-c="6" type="button">Two Real Roots</button>
+          <button class="chip preset-btn" data-a="1" data-b="-4" data-c="4" type="button">Repeated Root</button>
+          <button class="chip preset-btn" data-a="1" data-b="2" data-c="5" type="button">Complex Roots</button>
+        </div>
+
+        <div class="grid-3">
+          <label>a <input id="qA" type="number" step="any" value="1" /></label>
+          <label>b <input id="qB" type="number" step="any" value="-5" /></label>
+          <label>c <input id="qC" type="number" step="any" value="6" /></label>
+        </div>
+
+        <button id="solveBtn" class="btn-primary" style="width:100%; margin-top:0.95rem;" type="button">
+          Solve Equation
+        </button>
+
+        <div id="solverOutput" class="card soft output">
+          Enter values for a, b, and c, then tap Solve Equation.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bottom-btn active" data-tab="assignments" type="button">Tasks</button>
+    <button class="bottom-btn" data-tab="notices" type="button">Notices</button>
+    <button class="bottom-btn" data-tab="quizzes" type="button">Quiz</button>
+    <button class="bottom-btn" data-tab="solver" type="button">Solver</button>
+  </nav>
+
+  <script>
+    const ASSIGNMENTS = [
+      { id: "a1", title: "Cell Division & Mitosis Summary Notes", subject: "Biology", due: "Due Friday", priority: "high" },
+      { id: "a2", title: "Soil Fertility & Composting Worksheet", subject: "Agriculture", due: "Due Monday", priority: "normal" },
+      { id: "a3", title: "Balancing Chemical Equations Set B", subject: "Chemistry", due: "Due Wednesday", priority: "high" },
+      { id: "a4", title: "Vectors & Projectile Motion Lab Review", subject: "Physics", due: "Due Next Week", priority: "normal" }
+    ];
+
+    const NOTICES = [
+      { title: "Offline Study Reminder", date: "Term Update", body: "Core pages and practice tools stay accessible once cached by your service worker. Reopen the app after updates to activate the latest version." },
+      { title: "Exam Revision Tip", date: "Study Guide", body: "Attempt timed quizzes before checking notes, and double-check signs when substituting negative coefficients into the quadratic formula." }
+    ];
+
+    const QUIZZES = [
+      {
+        id: "q1",
+        question: "What is the discriminant formula for ax² + bx + c = 0?",
+        options: ["b² - 4ac", "b² + 4ac", "-b ± 2a"],
+        answer: 0
+      },
+      {
+        id: "q2",
+        question: "Which organelle is primarily responsible for ATP synthesis in eukaryotic cells?",
+        options: ["Ribosome", "Mitochondrion", "Golgi apparatus"],
+        answer: 1
+      },
+      {
+        id: "q3",
+        question: "When b² - 4ac = 0, a quadratic equation has:",
+        options: ["Two complex roots", "One repeated real root", "No vertex"],
+        answer: 1
+      }
+    ];
+
+    const STORAGE_KEY = "smart_tutor_done_v1";
+    let doneIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeSubject = "All";
+    let quizAnswers = {};
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".section").forEach((el) => el.classList.toggle("active", el.id === tabId));
+      document.querySelectorAll(".nav-btn, .bottom-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function renderSubjects() {
+      const subjects = ["All", ...new Set(ASSIGNMENTS.map((a) => a.subject))];
+      const wrap = document.getElementById("subjectChips");
+      wrap.innerHTML = "";
+      subjects.forEach((subj) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip ${activeSubject === subj ? "active" : ""}`;
+        btn.textContent = subj;
+        btn.addEventListener("click", () => {
+          activeSubject = subj;
+          renderSubjects();
+          renderAssignments();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderAssignments() {
+      const list = document.getElementById("assignmentsList");
+      const items = activeSubject === "All"
+        ? ASSIGNMENTS
+        : ASSIGNMENTS.filter((a) => a.subject === activeSubject);
+
+      list.innerHTML = items.map((a) => {
+        const checked = doneIds.has(a.id);
+        return `
+          <div class="card">
+            <div class="assignment-row">
+              <input type="checkbox" data-id="${a.id}" ${checked ? "checked" : ""} />
+              <div>
+                <p class="assignment-title ${checked ? "done" : ""}">${a.title}</p>
+                <div class="meta">
+                  <span class="pill">${a.subject}</span>
+                  <span class="pill">${a.due}</span>
+                  <span class="pill ${a.priority === "high" ? "high" : ""}">${a.priority === "high" ? "High Priority" : "Standard"}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+        box.addEventListener("change", () => {
+          if (box.checked) doneIds.add(box.dataset.id);
+          else doneIds.delete(box.dataset.id);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneIds]));
+          renderAssignments();
+          updateProgress();
+        });
+      });
+    }
+
+    function updateProgress() {
+      const total = ASSIGNMENTS.length;
+      const done = ASSIGNMENTS.filter((a) => doneIds.has(a.id)).length;
+      document.getElementById("progressText").textContent = `${done} / ${total} completed`;
+      document.getElementById("progressFill").style.width = `${(done / total) * 100}%`;
+    }
+
+    function renderNotices() {
+      document.getElementById("noticesList").innerHTML = NOTICES.map((n) => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+            <strong>${n.title}</strong>
+            <span class="pill">${n.date}</span>
+          </div>
+          <p style="margin:0; color:var(--muted); line-height:1.5;">${n.body}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderQuizzes() {
+      const list = document.getElementById("quizList");
+      let score = 0;
+
+      list.innerHTML = QUIZZES.map((q, idx) => {
+        const picked = quizAnswers[q.id];
+        if (picked === q.answer) score += 1;
+
+        const optionsHtml = q.options.map((opt, optIdx) => {
+          let cls = "quiz-option";
+          if (picked !== undefined) {
+            if (optIdx === q.answer) cls += " correct";
+            else if (optIdx === picked) cls += " wrong";
+          }
+          return `<button type="button" class="${cls}" data-qid="${q.id}" data-opt="${optIdx}">${opt}</button>`;
+        }).join("");
+
+        return `
+          <div class="card">
+            <strong>${idx + 1}. ${q.question}</strong>
+            ${optionsHtml}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("quizScore").textContent = `Score: ${score} / ${QUIZZES.length}`;
+
+      list.querySelectorAll(".quiz-option").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          quizAnswers[btn.dataset.qid] = Number(btn.dataset.opt);
+          renderQuizzes();
+        });
+      });
+    }
+
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      quizAnswers = {};
+      renderQuizzes();
+    });
+
+    const fmt = (n) => Number(n.toFixed(4)).toString();
+
+    function solveQuadratic() {
+      const a = parseFloat(document.getElementById("qA").value);
+      const b = parseFloat(document.getElementById("qB").value);
+      const c = parseFloat(document.getElementById("qC").value);
+      const out = document.getElementById("solverOutput");
+
+      if ([a, b, c].some(Number.isNaN)) {
+        out.textContent = "Please enter valid numbers for a, b, and c.";
+        return;
+      }
+      if (a === 0) {
+        out.textContent = "Not a quadratic equation (a cannot be 0).";
+        return;
+      }
+
+      const d = b * b - 4 * a * c;
+      const vx = -b / (2 * a);
+      const vy = a * vx * vx + b * vx + c;
+      const lines = [
+        `Equation: ${fmt(a)}x² + ${fmt(b)}x + ${fmt(c)} = 0`,
+        `Discriminant (b² - 4ac) = ${fmt(d)}`,
+        `Vertex: (${fmt(vx)}, ${fmt(vy)})`
+      ];
+
+      if (d > 0) {
+        const s = Math.sqrt(d);
+        lines.push(
+          "Nature: Two distinct real roots",
+          `x₁ = ${fmt((-b + s) / (2 * a))}`,
+          `x₂ = ${fmt((-b - s) / (2 * a))}`
+        );
+      } else if (d === 0) {
+        lines.push("Nature: One repeated real root", `x = ${fmt(vx)}`);
+      } else {
+        const real = -b / (2 * a);
+        const imag = Math.sqrt(-d) / (2 * a);
+        lines.push(
+          "Nature: Two complex roots",
+          `x₁ = ${fmt(real)} + ${fmt(imag)}i`,
+          `x₂ = ${fmt(real)} - ${fmt(imag)}i`
+        );
+      }
+      out.textContent = lines.join("\n");
+    }
+
+    document.getElementById("solveBtn").addEventListener("click", solveQuadratic);
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("qA").value = btn.dataset.a;
+        document.getElementById("qB").value = btn.dataset.b;
+        document.getElementById("qC").value = btn.dataset.c;
+        solveQuadratic();
+      });
+    });
+
+    renderSubjects();
+    renderAssignments();
+    updateProgress();
+    renderNotices();
+    renderQuizzes();
+  </script>
+</body>
+</html>
